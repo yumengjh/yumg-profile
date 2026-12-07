@@ -514,3 +514,73 @@
 		backdrop-filter: none;
 	}
 }
+
+/* The badge landing page has no document scroll, even during iOS overscroll.
+   Drag locking applies only to the stage, never the menu or other routes. */
+html:has(body[data-profile-home]),
+body[data-profile-home] {
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+.profile-site[data-home] {
+	position: relative;
+	--pf-home-vh: 100svh;
+	height: var(--pf-home-vh);
+	min-height: 0;
+	overflow: hidden;
+	overscroll-behavior: none;
+	--pf-home-nav: 62px;
+	--pf-home-edge: max(16px, env(safe-area-inset-right));
+}
+.profile-site[data-home] .pf-header {
+	position: absolute;
+	inset: 0 0 auto;
+	background: transparent;
+	backdrop-filter: none;
+	border: 0;
+}
+.profile-site[data-home] .pf-nav-row {
+	display: flex;
+	justify-content: flex-end;
+	height: var(--pf-home-nav);
+	max-width: none;
+	padding: 0 var(--pf-home-edge) 0 16px;
+}
+.profile-site[data-home] .pf-mobile-toggle {
+	display: inline-flex;
+	min-height: 44px;
+	padding: 0 13px;
+	border: 1px solid var(--pf-rule);
+	border-radius: 999px;
+	background: var(--pf-panel);
+}
+.profile-site[data-home] .pf-overlay {
+	inset: 0;
+	backdrop-filter: none;
+}
+.profile-site[data-home] .pf-dropdown {
+	inset-inline: auto var(--pf-home-edge);
+	width: min(360px, calc(100% - var(--pf-home-edge) - 16px));
+	max-height: calc(var(--pf-home-vh) - var(--pf-home-nav) - 16px);
+	overflow: auto;
+	overscroll-behavior: contain;
+	touch-action: pan-y;
+	border: 1px solid var(--pf-rule);
+	border-radius: 19px;
+}
+.profile-site[data-home] .pf-dropdown-inner {
+	min-height: 0;
+	padding: 18px 18px 20px;
+}
+.profile-site[data-home] .pf-preferences {
+	flex-wrap: wrap;
+	border-top: 1px solid var(--pf-rule);
+	margin-top: 17px;
+	padding-top: 15px;
+}
+
+@supports (height: 100dvh) {
+	.profile-site[data-home] {
+		--pf-home-vh: 100dvh;
+	}
+}

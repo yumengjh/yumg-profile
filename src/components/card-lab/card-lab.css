@@ -1,13 +1,15 @@
 .card-lab {
 	position: relative;
-	--lab-nav: 55px;
 	--lab-accent: #bd4936;
 	display: grid;
-	place-items: start center;
-	align-content: start;
+	grid-template-rows: minmax(0, 1fr);
+	place-items: stretch center;
+	align-content: stretch;
 	isolation: isolate;
-	overflow-x: clip;
-	padding-bottom: clamp(38px, 7vh, 74px);
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	overscroll-behavior: none;
 }
 .card-lab[data-model="loop"] {
 	--lab-accent: #54852c;
@@ -23,7 +25,7 @@
 	isolation: isolate;
 	display: grid;
 	place-items: start center;
-	min-height: calc(100svh - var(--lab-nav));
+	height: 100%;
 	width: 100%;
 	min-width: 0;
 }
@@ -69,10 +71,10 @@
 .lab-stage {
 	position: relative;
 	isolation: isolate;
-	width: min(calc(100vw - 26px), 63svh, 565px);
+	width: min(calc(100vw - 22px), calc(var(--pf-home-vh) * 0.76), 565px);
 	aspect-ratio: 520 / 640;
 	perspective: 1100px;
-	touch-action: pan-y pinch-zoom;
+	touch-action: none;
 	user-select: none;
 }
 .lab-stage:focus-visible {
@@ -108,26 +110,17 @@
 	pointer-events: visibleFill;
 	cursor: grab;
 }
-.lab-clasp {
-	position: absolute;
-	inset: 42.7% auto auto 50%;
-	z-index: 2;
-	width: max(10%, 44px);
-	height: 44px;
-	transform: translate(-50%, -50%);
-	touch-action: none;
-	pointer-events: auto;
-	cursor: grab;
-}
-[data-model="loop"] .lab-clasp {
-	top: 39%;
-}
 .lab-face svg {
 	filter: brightness(var(--board-light, 1)) drop-shadow(0 4px 3px #13131229);
 }
 .dark .lab-face svg {
 	filter: brightness(var(--board-light, 1)) drop-shadow(0 5px 6px #0009)
 		drop-shadow(0 0 0.9px #bdbeb077);
+}
+/* Only the side turned toward the camera is drawn, including on WebKit. */
+.lab-swing[data-facing="back"] .lab-front,
+.lab-swing:not([data-facing="back"]) .lab-back {
+	visibility: hidden;
 }
 .lab-front {
 	transform: translateZ(1.3px);
@@ -145,46 +138,12 @@
 	fill: #c7ff5b;
 }
 .lab-stage.is-held,
-.lab-stage.is-held [data-card-touch],
-.lab-stage.is-held .lab-clasp {
+.lab-stage.is-held [data-card-touch] {
 	cursor: grabbing;
 }
-.lab-hint {
-	padding: 28px 15px 0;
-	text-align: center;
-	color: var(--pf-muted);
-	font-size: 0.77rem;
-	line-height: 1.65;
-	letter-spacing: 0.075em;
-	position: relative;
-	z-index: 2;
-}
-.lab-hint > span {
-	display: block;
-}
-.lab-gesture-lead {
-	color: var(--pf-ink);
-	font-weight: 650;
-}
-.lab-hint a {
-	display: inline-block;
-	margin-top: 8px;
-	color: var(--pf-ink);
-	font-size: 0.82rem;
-	letter-spacing: 0;
-	font-weight: 700;
-}
-.lab-hint a:hover {
-	text-decoration: underline;
-	text-underline-offset: 3px;
-}
 @media (max-width: 640px) {
-	.card-lab {
-		--lab-nav: 51px;
-		padding-bottom: 44px;
-	}
 	.lab-stage {
-		width: min(calc(100vw - 16px), calc((100svh - 60px) * 0.8125), 470px);
+		width: min(calc(100vw - 16px), calc(var(--pf-home-vh) * 0.76), 470px);
 	}
 	.lab-registration {
 		width: 87%;

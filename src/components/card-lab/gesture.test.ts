@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { touchIntent } from "./gesture";
+import { movedBeyondSlop } from "./gesture";
 
-describe("touch intent", () => {
-	it("leaves small finger movement unclaimed", () => {
-		expect(touchIntent(3, 4, false)).toBe("pending");
+describe("badge drag threshold", () => {
+	it("keeps small finger drift as a tap", () => {
+		expect(movedBeyondSlop(3, -4, true)).toBe(false);
 	});
-	it("claims horizontal motion on the card", () => {
-		expect(touchIntent(-16, 4, false)).toBe("drag");
+	it("allows vertical, horizontal and diagonal drags", () => {
+		for (const [dx, dy] of [
+			[0, 12],
+			[0, -12],
+			[14, 0],
+			[6, 6],
+		]) {
+			expect(movedBeyondSlop(dx, dy, true)).toBe(true);
+		}
 	});
-	it("reserves vertical and diagonal swipes for scrolling", () => {
-		expect(touchIntent(4, -17, false)).toBe("scroll");
-		expect(touchIntent(12, -12, false)).toBe("scroll");
-	});
-	it("lets the clasp pull straight down or up", () => {
-		expect(touchIntent(0, 12, true)).toBe("drag");
-		expect(touchIntent(0, -12, true)).toBe("drag");
+	it("keeps mouse drags responsive", () => {
+		expect(movedBeyondSlop(-5, 0, false)).toBe(true);
 	});
 });

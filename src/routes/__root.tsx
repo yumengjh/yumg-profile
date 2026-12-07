@@ -11,7 +11,7 @@ import { ProfileShell } from "../components/profile/ProfileShell";
 import pfCss from "../components/profile/profile.css?url";
 import { appNavigationProgress } from "../config/app-navigation-progress";
 import { siteConfig } from "../config/site";
-import { localeFromPathname } from "../i18n/routing";
+import { localeFromPathname, routePath } from "../i18n/routing";
 
 import appCss from "../styles.css?url";
 
@@ -72,7 +72,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<script>{THEME_INIT_SCRIPT}</script>
 				<HeadContent />
 			</head>
-			<body className="font-sans antialiased">
+			<body
+				className="font-sans antialiased"
+				data-profile-home={routePath(pathname) === "/" || undefined}
+			>
 				{appNavigationProgress.enabled ? (
 					<NavigationProgress delayMs={appNavigationProgress.delayMs} />
 				) : null}

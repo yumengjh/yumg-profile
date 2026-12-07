@@ -4,6 +4,7 @@ test("visits each portfolio section and keeps the theme on its translated route"
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang","zh-CN");
   await expect(page).toHaveTitle(/鱼梦江湖/);
+  await page.getByRole("button",{name:"菜单",exact:true}).click();
   const nav=page.getByRole("navigation",{name:"主导航"});
   for(const [title,path] of [["关于我","about"],["足迹","footprints"],["作品","works"],["探索","explore"]]){
     await nav.getByRole("link",{name:title,exact:true}).click();
@@ -20,9 +21,11 @@ test("visits each portfolio section and keeps the theme on its translated route"
   await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
 });
 
-test("selects a badge in the desktop menu and flips it by keyboard",async({page})=>{
+test("only shows one desktop menu on home, selects a badge and flips by keyboard",async({page})=>{
   await page.goto("/");
-  const badgeChooser=page.getByRole("button",{name:"卡片",exact:true});
+  const badgeChooser=page.getByRole("button",{name:"菜单",exact:true});
+  await expect(page.locator(".pf-brand, .pf-desktop-nav, .pf-footer")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(await page.evaluate(() => innerHeight));
   await badgeChooser.click();
   await page.locator(".pf-choice").filter({hasText:"线圈"}).click();
   await expect(page.locator(".lab-art")).toHaveAttribute("data-edition","loop");

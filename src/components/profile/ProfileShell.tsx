@@ -41,17 +41,19 @@ type Menu = "cards" | "mobile" | ProfileSection;
 
 export function ProfileShell({ children }: { children: ReactNode }) {
 	const [model, setModel] = useState<Model>("hybrid");
+	const pathname = useRouterState({ select: (s) => s.location.pathname });
+	const isHome = routePath(pathname) === "/";
 	return (
 		<CardChoice.Provider value={{ model, choose: setModel }}>
-			<div className="profile-site">
-				<ProfileNav />
+			<div className="profile-site" data-home={isHome || undefined}>
+				<ProfileNav isHome={isHome} />
 				{children}
-				<ProfileFooter />
+				{!isHome && <ProfileFooter />}
 			</div>
 		</CardChoice.Provider>
 	);
 }
-function ProfileNav() {
+function ProfileNav({ isHome }: { isHome: boolean }) {
 	const locale = useLocale(),
 		en = locale === "en";
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -161,56 +163,60 @@ function ProfileNav() {
 				}}
 			>
 				<div className="pf-nav-row">
-					<Link
-						className="pf-brand"
-						to={home}
-						onClick={close}
-						aria-label={en ? "YUMG home" : "YUMG 首页"}
-					>
-						YUMG<span>.</span>
-					</Link>
-					<nav
-						className="pf-desktop-nav"
-						aria-label={en ? "Primary navigation" : "主导航"}
-					>
-						{sections.map((s) => (
+					{!isHome && (
+						<>
 							<Link
-								key={s.key}
-								to={localizePath("/" + s.key, locale)}
-								className="pf-nav-link"
-								onPointerEnter={(e) => hover(s.key, e)}
+								className="pf-brand"
+								to={home}
 								onClick={close}
-								activeProps={{ "aria-current": "page" }}
+								aria-label={en ? "YUMG home" : "YUMG 首页"}
 							>
-								{en ? s.en : s.zh}
+								YUMG<span>.</span>
 							</Link>
-						))}
-						<button
-							className="pf-nav-link"
-							type="button"
-							ref={cardToggle}
-							aria-expanded={menu === "cards"}
-							aria-controls={menu === "cards" ? "pf-dropdown" : undefined}
-							onPointerEnter={(e) => hover("cards", e)}
-							onClick={(e) => {
-								if (menu === "cards" && latched) {
-									close();
-									return;
-								}
-								setKeyboard(e.detail === 0);
-								open("cards");
-								setLatched(true);
-							}}
-						>
-							{en ? "Badge" : "卡片"}
-							<span aria-hidden="true" className="pf-chevron">
-								⌄
-							</span>
-						</button>
-					</nav>
-					<a className="pf-nav-external" href="https://github.com/yumengjh">
-						GitHub <span aria-hidden="true">↗</span>
-					</a>
+							<nav
+								className="pf-desktop-nav"
+								aria-label={en ? "Primary navigation" : "主导航"}
+							>
+								{sections.map((s) => (
+									<Link
+										key={s.key}
+										to={localizePath("/" + s.key, locale)}
+										className="pf-nav-link"
+										onPointerEnter={(e) => hover(s.key, e)}
+										onClick={close}
+										activeProps={{ "aria-current": "page" }}
+									>
+										{en ? s.en : s.zh}
+									</Link>
+								))}
+								<button
+									className="pf-nav-link"
+									type="button"
+									ref={cardToggle}
+									aria-expanded={menu === "cards"}
+									aria-controls={menu === "cards" ? "pf-dropdown" : undefined}
+									onPointerEnter={(e) => hover("cards", e)}
+									onClick={(e) => {
+										if (menu === "cards" && latched) {
+											close();
+											return;
+										}
+										setKeyboard(e.detail === 0);
+										open("cards");
+										setLatched(true);
+									}}
+								>
+									{en ? "Badge" : "卡片"}
+									<span aria-hidden="true" className="pf-chevron">
+										⌄
+									</span>
+								</button>
+							</nav>
+							<a className="pf-nav-external" href="https://github.com/yumengjh">
+								GitHub <span aria-hidden="true">↗</span>
+							</a>
+						</>
+					)}
 					<button
 						className="pf-mobile-toggle"
 						ref={mobileToggle}
@@ -259,6 +265,7 @@ function ProfileNav() {
 									{en ? "Badge editions" : "卡片款式"}
 								</span>
 								{cardChoices}
+								{isHome && <ProfilePreferences current="/" en={en} />}
 							</>
 						) : rendered === "cards" ? (
 							<>
@@ -335,29 +342,35 @@ function ProfileFooter() {
 					<small>
 						© 2026 {en ? "Mengliyu Xin" : "鱼梦江湖"} <span>@yumengjh</span>
 					</small>
-					<div className="pf-preferences">
-						<ThemeToggle segmented />
-						<nav className="pf-segment" aria-label={en ? "Language" : "语言"}>
-							<Link
-								to={localizePath(current, "zh")}
-								aria-label="简体中文"
-								aria-current={!en ? "true" : undefined}
-								lang="zh-CN"
-							>
-								中
-							</Link>
-							<Link
-								to={localizePath(current, "en")}
-								aria-label="English"
-								aria-current={en ? "true" : undefined}
-								lang="en"
-							>
-								EN
-							</Link>
-						</nav>
-					</div>
+					<ProfilePreferences current={current} en={en} />
 				</div>
 			</div>
 		</footer>
+	);
+}
+
+function ProfilePreferences({ current, en }: { current: string; en: boolean }) {
+	return (
+		<div className="pf-preferences">
+			<ThemeToggle segmented />
+			<nav className="pf-segment" aria-label={en ? "Language" : "语言"}>
+				<Link
+					to={localizePath(current, "zh")}
+					aria-label="简体中文"
+					aria-current={!en ? "true" : undefined}
+					lang="zh-CN"
+				>
+					中
+				</Link>
+				<Link
+					to={localizePath(current, "en")}
+					aria-label="English"
+					aria-current={en ? "true" : undefined}
+					lang="en"
+				>
+					EN
+				</Link>
+			</nav>
+		</div>
 	);
 }

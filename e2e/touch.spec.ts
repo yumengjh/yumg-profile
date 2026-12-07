@@ -26,80 +26,70 @@ test.beforeEach(async ({ page }) => {
 	await expect(page.locator(".lab-swing")).toHaveAttribute("style", /transform:/);
 });
 
-test("keeps instructions below the first viewport and scrolls from the card itself", async ({
-	page,
-}) => {
-	await expect(page.locator(".lab-hint")).not.toBeInViewport();
-	const fingerOnCard = await finger(page, `${surface}:is(path)`);
-	const { send, x, y } = fingerOnCard;
-	expect(
-		await page.evaluate(
+test("both portrait home routes are single-screen", async ({ page }) => {
+	for (const [route, menu] of [["/", "菜单"], ["/en", "Menu"]]) {
+		await page.goto(route);
+		await expect(page.getByRole("button", { name: menu, exact: true })).toBeVisible();
+		await expect(page.locator(".pf-brand, .pf-desktop-nav, .pf-footer, .lab-hint")).toHaveCount(0);
+		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+			await page.evaluate(() => innerHeight),
+		);
+	}
+});
+
+for (const edition of ["hybrid", "loop"]) {
+	test(`drags the ${edition} card up, down and sideways without page scroll`, async ({ page }) => {
+		if (edition === "loop") {
+			await page.getByRole("button", { name: "菜单", exact: true }).click();
+			await page.locator(".pf-choice").filter({ hasText: "线圈" }).click();
+			await expect(page.locator(".lab-art")).toHaveAttribute("data-edition", "loop");
+		}
+		await expect(page.locator(".lab-swing")).toHaveAttribute("style", /transform:/);
+		const { send, x, y } = await finger(page, `${surface}:is(path)`);
+		expect(await page.evaluate(
 			({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest("[data-card-touch]")),
 			{ x, y },
-		),
-	).toBeTruthy();
-	await send("touchStart");
-	for (const dy of [-10, -27, -46, -73, -110]) {
-		await send("touchMove", 2, dy);
-	}
-	await send("touchEnd");
-	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(34);
-	await expect(page.locator(".lab-back")).toHaveAttribute("aria-hidden", "true");
-});
+		)).toBeTruthy();
+		await send("touchStart");
+		for (const dy of [-10, -26, -48]) await send("touchMove", 0, dy);
+		const stage = page.locator(".lab-stage");
+		await expect(stage).toHaveClass(/is-held/);
+		for (const [dx, dy] of [[0, -18], [0, 8], [0, 25], [14, 31], [40, 31]]) {
+			await send("touchMove", dx, dy);
+		}
+		await expect(stage).toHaveClass(/is-held/);
+		await send("touchEnd");
+		await expect(stage).not.toHaveClass(/is-held/);
+		await expect(page.locator(".lab-back")).toHaveAttribute("aria-hidden", "true");
+		expect(await page.evaluate(() => scrollY)).toBe(0);
+	});
+}
 
-test("sideways swipe swings the card without scrolling or flipping", async ({ page }) => {
+test("a small touch still flips the badge", async ({ page }) => {
 	const { send } = await finger(page, `${surface}:is(path)`);
 	await send("touchStart");
-	for (const dx of [10, 21, 36, 58]) {
-		await send("touchMove", dx, -2);
-	}
-	await expect(page.locator(".lab-stage")).toHaveClass(/is-held/);
-	await send("touchEnd");
-	await expect(page.locator(".lab-stage")).not.toHaveClass(/is-held/);
-	await expect(page.locator(".lab-back")).toHaveAttribute("aria-hidden", "true");
-	expect(await page.evaluate(() => window.scrollY)).toBe(0);
-});
-
-test("small tap flips the badge, while pulling its clasp can move vertically", async ({
-	page,
-}) => {
-	const clasp = await finger(page, ".lab-front .lab-clasp", 0.5);
-	expect(
-		await page.evaluate(
-			({ x, y }) => document.elementFromPoint(x, y)?.hasAttribute("data-card-clasp"),
-			{ x: clasp.x, y: clasp.y },
-		),
-	).toBeTruthy();
-	await clasp.send("touchStart");
-	for (const dy of [10, 26, 44]) {
-		await clasp.send("touchMove", 1, dy);
-	}
-	await expect(page.locator(".lab-stage")).toHaveClass(/is-held/);
-	await clasp.send("touchEnd");
-	await expect(page.locator(".lab-back")).toHaveAttribute("aria-hidden", "true");
-	expect(await page.evaluate(() => window.scrollY)).toBe(0);
-
-	await page.reload();
-	await expect(page.locator(".lab-swing")).toHaveAttribute("style", /transform:/);
-	const { send } = await finger(page, `${surface}:is(path)`);
-	await send("touchStart");
+	await send("touchMove", 2, 2);
 	await send("touchEnd");
 	await expect(page.locator(".lab-back")).toHaveAttribute("aria-hidden", "false");
+	await expect(page.locator(".lab-swing")).toHaveAttribute("data-facing", "back");
+	await expect(page.locator(".lab-back")).toBeVisible();
+	await expect(page.locator(".lab-front")).toBeHidden();
 });
 
-test("the coil edition also keeps vertical gestures for page scrolling", async ({
+test("the menu can scroll on a short screen and the works page can scroll normally", async ({
 	page,
 }) => {
+	await page.setViewportSize({ width: 390, height: 380 });
 	await page.getByRole("button", { name: "菜单", exact: true }).click();
-	await page.locator(".pf-choice").filter({ hasText: "线圈" }).click();
-	await expect(page.locator(".lab-art")).toHaveAttribute("data-edition", "loop");
-	await expect(page.locator(".lab-swing")).toHaveAttribute("style", /transform:/);
-	const { send } = await finger(page, `${surface}:is(path)`);
-	await send("touchStart");
-	for (const dy of [-12, -28, -49, -76, -113]) {
-		await send("touchMove", 1, dy);
-	}
-	await send("touchEnd");
-	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(34);
-	await expect(page.locator(".lab-back")).toHaveAttribute("aria-hidden", "true");
+	const menu = page.locator(".pf-dropdown");
+	const dimensions = await menu.evaluate((el) => ({ total: el.scrollHeight, shown: el.clientHeight }));
+	expect(dimensions.total).toBeGreaterThan(dimensions.shown);
+	await menu.evaluate((el) => { el.scrollTop = 80; });
+	expect(await menu.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+	await menu.getByRole("link", { name: "作品", exact: true }).click();
+	await expect(page).toHaveURL(/\/works$/);
+	await expect(page.locator("body")).not.toHaveAttribute("data-profile-home", "true");
+	await page.evaluate(() => scrollTo(0, 140));
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
 });
