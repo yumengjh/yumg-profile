@@ -1,0 +1,140 @@
+.card-lab {
+	position: relative;
+	min-height: calc(100svh - 55px);
+	display: grid;
+	place-items: start center;
+	align-content: start;
+	isolation: isolate;
+	overflow-x: clip;
+	padding-bottom: clamp(38px, 7vh, 74px);
+}
+.dark .card-lab {
+	background: radial-gradient(ellipse at 50% 30%, #252824 0, var(--pf-bg) 57%);
+}
+.lab-art {
+	display: grid;
+	place-items: start center;
+	width: 100%;
+	min-width: 0;
+}
+.lab-stage {
+	position: relative;
+	isolation: isolate;
+	width: min(calc(100vw - 26px), min(64svh, 565px));
+	aspect-ratio: 520 / 640;
+	perspective: 1100px;
+	cursor: grab;
+	touch-action: pan-y;
+}
+.lab-stage:focus-visible {
+	outline-offset: -7px;
+	border-radius: 12px;
+}
+.lab-straps,
+.lab-swing,
+.lab-face,
+.lab-face svg {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.lab-straps {
+	z-index: 0;
+	pointer-events: none;
+}
+.lab-swing {
+	transform-style: preserve-3d;
+	z-index: 1;
+	transform-origin: 0 0;
+	pointer-events: none;
+}
+.lab-face {
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+	pointer-events: none;
+}
+.lab-face svg {
+	filter: brightness(var(--board-light, 1)) drop-shadow(0 4px 3px #13131229);
+}
+.dark .lab-face svg {
+	filter: brightness(var(--board-light, 1)) drop-shadow(0 5px 6px #0009)
+		drop-shadow(0 0 0.9px #bdbeb077);
+}
+.lab-front {
+	transform: translateZ(1.3px);
+}
+.lab-back {
+	transform: rotateY(180deg) translateZ(1.3px);
+}
+.lab-back:not([inert]) .lab-art-link {
+	pointer-events: auto;
+	cursor: pointer;
+	text-decoration: underline;
+}
+.lab-art-link:hover,
+.lab-art-link:focus-visible {
+	fill: #c7ff5b;
+}
+.lab-stage.is-held {
+	cursor: grabbing;
+}
+.lab-hint {
+	padding: 0 15px;
+	text-align: center;
+	color: var(--pf-muted);
+	font-size: 0.77rem;
+	line-height: 1.65;
+	letter-spacing: 0.075em;
+	position: relative;
+	z-index: 2;
+}
+.lab-hint > span {
+	display: block;
+}
+.lab-hint a {
+	display: inline-block;
+	margin-top: 8px;
+	color: var(--pf-ink);
+	font-size: 0.82rem;
+	letter-spacing: 0;
+	font-weight: 700;
+}
+.lab-hint a:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+@media (max-width: 640px) {
+	.card-lab {
+		min-height: calc(85svh - 51px);
+		align-content: start;
+		padding-bottom: 44px;
+	}
+	.lab-stage {
+		width: min(calc(100vw - 16px), 470px);
+	}
+}
+
+.lab-grab-zone {
+	position: absolute;
+	z-index: 0;
+	inset: 39% 9% 7%;
+	touch-action: pan-y;
+}
+[data-model="loop"] .lab-grab-zone {
+	inset: 34% 21% 11%;
+}
+.lab-stage[data-moving="true"] .lab-swing {
+	will-change: transform;
+}
+@media (pointer: coarse), (max-width: 640px) {
+	/* Safari can repaint the entire projected SVG for every filtered frame. */
+	.lab-face svg,
+	.dark .lab-face svg {
+		filter: none;
+	}
+	.lab-weave {
+		display: none;
+	}
+}

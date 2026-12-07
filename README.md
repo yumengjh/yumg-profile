@@ -1,2 +1,37 @@
-# yumg-profile
-鱼梦江湖的个人站 · YUMG interactive portfolio
+# YUMG · 鱼梦江湖个人站
+
+在 [yumengjh/tanstack-start](https://github.com/yumengjh/tanstack-start) 的副本中开发，沿用 React、TanStack Start、Nitro、Tailwind 与 pnpm。
+
+## 本地打开
+
+需要 Node.js 22+ 和 pnpm 11.10.0；如果通过 Corepack 管理 pnpm，可先运行 `corepack enable`。
+
+```sh
+pnpm install --frozen-lockfile
+cp .env.example .env
+pnpm dev
+```
+
+打开 http://localhost:3000 。首页拖动卡片可以摆动，轻点（或聚焦后按 Enter / 空格）翻面。桌面从顶部「卡片」切换，手机从「菜单」切换。主题和中英文在页脚。
+
+## 页面与维护
+
+- `/`：个人卡片。内容在 `src/components/card-lab/art.tsx`，黑白头像在 `Portrait.tsx`，绳索和刚体在 `rig.ts`。
+- `/about`、`/footprints`、`/works`、`/explore`：关于我、足迹、作品、探索。文案在 `src/components/profile/ProfilePages.tsx`；英文版路由统一加 `/en` 前缀。
+- `ProfileShell.tsx` 和 `profile.css`：站点导航、选卡菜单、页脚和主题色。主题复用模板的 `ThemeToggle.tsx` 和 `theme` 本地存储。
+- 后续部署前，将 `VITE_SITE_URL` 改成自己的 HTTPS 域名，检查索引和站点元信息。导入此 GitHub 仓库到 Vercel，框架选 TanStack Start。
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm build
+# 如需运行浏览器回归，先安装本地 Playwright Chromium：
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+
+### 移动端交互
+
+- 左右拖卡可甩动；上下划可正常滚动，不要求从屏幕边缘起手。
+- 卡片静止或离开屏幕时暂停模拟。手机用更轻的绳索求解与渲染路径，菜单保留遮罩但不做全屏实时模糊。

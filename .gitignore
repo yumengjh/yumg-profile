@@ -1,0 +1,25 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+.env
+.nitro
+.tanstack
+.wrangler
+.output
+.vinxi
+.codegraph
+__unconfig*
+todos.json
+playwright-report
+test-results
+
+# Local deployment and package caches
+.vercel
+.env.*
+!.env.example
+.cache
+.corepack
+.state
+.store
