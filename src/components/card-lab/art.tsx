@@ -120,6 +120,7 @@ export function CardArt({
 						<>
 							<rect
 								x="231"
+								data-card-touch=""
 								y="220"
 								width="58"
 								height="31"
@@ -130,6 +131,7 @@ export function CardArt({
 							/>
 							<path
 								d={hybridShell}
+								data-card-touch=""
 								fill={rear ? matte : ink}
 								stroke={rear ? "#53554e" : "#171815"}
 								strokeWidth="1.7"
@@ -161,12 +163,14 @@ export function CardArt({
 						<>
 							<path
 								d={coilShell}
+								data-card-touch=""
 								fill={rear ? matte : ink}
 								stroke={rear ? "#42443d" : "#292b24"}
 								strokeWidth="1.6"
 							/>
 							<path
 								d={coilTop}
+								data-card-touch=""
 								fill={rear ? matte : `url(#${id}neon)`}
 								stroke={rear ? "#44473f" : "#50ff25"}
 								strokeWidth="1.3"
