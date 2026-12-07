@@ -183,7 +183,12 @@ function HangingCard({ model, en }: { model: Model; en: boolean }) {
 			}
 			return;
 		}
-		if (target.closest("a") || e.button !== 0 || pointer.current) return;
+		if (
+			target.closest("a, [data-card-control]") ||
+			e.button !== 0 ||
+			pointer.current
+		)
+			return;
 		if (!target.closest("[data-card-touch]")) return;
 		const scale = e.currentTarget.clientWidth / 520;
 		if (scale <= 0) return;
@@ -247,8 +252,8 @@ function HangingCard({ model, en }: { model: Model; en: boolean }) {
 		}
 	}
 	const interaction = en
-		? "YUMG badge: drag in any direction, tap or press Enter or Space to flip"
-		: "YUMG 卡片：向任意方向拖动，轻点或按回车、空格翻面";
+		? "YUMG badge: drag in any direction, tap outside the screen controls or press Enter or Space to flip"
+		: "YUMG 卡片：向任意方向拖动，轻点屏幕按钮以外的卡面，或按回车、空格翻面";
 	return (
 		<main className="card-lab" id="main-content" data-model={model}>
 			<h1 className="sr-only">{en ? "Mengliyu Xin" : "鱼梦江湖"} · YUMG</h1>

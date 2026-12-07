@@ -128,14 +128,22 @@
 .lab-back {
 	transform: rotateY(180deg) translateZ(1.3px);
 }
-.lab-back:not([inert]) .lab-art-link {
+.lcd-control {
+	pointer-events: none;
+}
+.lab-back:not([inert]) .lcd-control {
 	pointer-events: auto;
 	cursor: pointer;
-	text-decoration: underline;
 }
-.lab-art-link:hover,
-.lab-art-link:focus-visible {
-	fill: #c7ff5b;
+.lcd-control > :not(.lcd-target) {
+	pointer-events: none;
+}
+.lcd-control:is(:hover, :focus-visible) .lcd-target {
+	stroke: #5e6c44;
+	stroke-width: 2;
+}
+.lcd-control:active .lcd-target {
+	opacity: 0.72;
 }
 .lab-stage.is-held,
 .lab-stage.is-held [data-card-touch] {

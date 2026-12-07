@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { LcdScreen } from "./LcdScreen";
 import { Portrait } from "./Portrait";
 export type Model = "hybrid" | "loop";
 
@@ -89,7 +90,6 @@ export function CardArt({
 	const id = useId();
 	const title = en ? "Mengliyu Xin" : "鱼梦江湖";
 	const alternate = en ? "鱼梦江湖" : "Mengliyu Xin";
-	const short = en ? "YUMENG" : "鱼梦";
 	const main = model === "hybrid";
 	const matte = "#20211e";
 	const alloy = `url(#${id}alloy)`;
@@ -227,13 +227,7 @@ export function CardArt({
 					)}
 				</g>
 				{rear ? (
-					<BackPrint
-						main={main}
-						title={title}
-						alternate={alternate}
-						short={short}
-						en={en}
-					/>
+					<LcdScreen main={main} en={en} />
 				) : main ? (
 					<>
 						<Portrait x={338} y={455} s={1.02} />
@@ -301,132 +295,5 @@ export function CardArt({
 				)}
 			</g>
 		</svg>
-	);
-}
-function BackPrint({
-	main,
-	title,
-	alternate,
-	short,
-	en,
-}: {
-	main: boolean;
-	title: string;
-	alternate: string;
-	short: string;
-	en: boolean;
-}) {
-	const x = main ? 83 : 163;
-	const y = main ? 394 : 341;
-	const width = main ? 354 : 194;
-	return (
-		<g
-			transform={`translate(${x} ${y})`}
-			data-back-layout={main ? "hybrid" : "loop"}
-		>
-			{main ? (
-				<>
-					<path d="M0 -10h354" stroke="#bbbdb0" strokeOpacity=".58" />
-					<text
-						x="354"
-						y="16"
-						fill="#b4b6a8"
-						fontSize="10"
-						textAnchor="end"
-						letterSpacing="1.2"
-					>
-						YUMENGJIANGH
-					</text>
-				</>
-			) : (
-				<g transform="translate(0 -50)" fill="#132512">
-					<text fontSize="14" fontWeight="950" letterSpacing="1.5">
-						YUMG
-					</text>
-					<text
-						x="191"
-						y="0"
-						textAnchor="end"
-						fontSize="10"
-						fontWeight="900"
-						letterSpacing="1"
-					>
-						@YUMENGJH
-					</text>
-					<path d="M0 14h191" stroke="#163710" opacity=".62" />
-				</g>
-			)}
-			<text
-				y="16"
-				fill={main ? "#efeee5" : "#b8f79e"}
-				fontSize={main ? 13 : 11}
-				fontWeight="850"
-				letterSpacing="2.9"
-			>
-				YUMG / {short}
-			</text>
-			<text
-				y={main ? 68 : 59}
-				fill={white}
-				fontSize={main ? 34 : 22}
-				fontWeight="920"
-				letterSpacing={main ? "-.75" : "-.4"}
-			>
-				{title}
-			</text>
-			<text
-				y={main ? 94 : 80}
-				fill="#dadacf"
-				fontSize={main ? 14 : 11}
-				fontWeight="730"
-				letterSpacing=".65"
-			>
-				{alternate}
-			</text>
-			{main ? (
-				<Portrait x={260} y={33} s={0.98} />
-			) : (
-				<Portrait x={145} y={90} s={0.49} round />
-			)}
-			<path
-				d={`M0 ${main ? 116 : 97}h${main ? 235 : 128}`}
-				stroke="#a4a79a"
-				strokeOpacity=".68"
-			/>
-			<g fill="#f0eee6" fontWeight="800" fontSize={main ? 12 : 10}>
-				<a
-					className="lab-art-link"
-					href="https://github.com/yumengjh"
-					aria-label="@yumengjh"
-				>
-					<text y={main ? 139 : 117}>@yumengjh</text>
-				</a>
-				{main ? (
-					<text x="135" y="139" fill="#b7b9ac" fontSize="11" letterSpacing=".8">
-						yumeng
-					</text>
-				) : (
-					<text y="138" fill="#b7b9ac" fontSize="8.7" letterSpacing=".8">
-						yumengjiangh
-					</text>
-				)}
-			</g>
-			<path
-				d={`M0 ${main ? 155 : 170}h${width}`}
-				stroke="#9da395"
-				strokeOpacity=".38"
-			/>
-			<text
-				y={main ? 169 : 189}
-				x={width}
-				textAnchor="end"
-				fill="#b7b9ac"
-				fontSize={main ? 8.3 : 8.9}
-				letterSpacing="2"
-				fontWeight="850"
-			>
-				{en ? "WEB ENGINEERING / APPLIED AI" : "Web 工程 / AI 应用探索"}
-			</text>
-		</g>
 	);
 }
