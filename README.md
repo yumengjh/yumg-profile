@@ -19,6 +19,7 @@ pnpm dev
 - `/`：个人卡片。内容在 `src/components/card-lab/art.tsx`，黑白头像在 `Portrait.tsx`，绳索和刚体在 `rig.ts`。
 - `/about`、`/footprints`、`/works`、`/explore`：关于我、足迹、作品、探索。文案在 `src/components/profile/ProfilePages.tsx`；英文版路由统一加 `/en` 前缀。
 - `ProfileShell.tsx` 和 `profile.css`：站点导航、选卡菜单、页脚和主题色。主题复用模板的 `ThemeToggle.tsx` 和 `theme` 本地存储。
+- 正式站：[yumg.cn](https://yumg.cn)。
 - Vercel 通过 GitHub 连接本仓库：推送或合并到 `main` 会触发 Production 构建。框架预设为 TanStack Start。更换正式域名时同步更新 Vercel 的 `VITE_SITE_URL`，然后检查 canonical 与 `/sitemap.xml`。
 
 ```sh
